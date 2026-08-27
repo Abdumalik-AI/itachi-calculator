@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Itachi Uchiha | Калькулятор</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #08060a;
+      --itachi-red: #e11d48;
+      --itachi-crimson: #991b1b;
+      --akatsuki-cloud: #dc2626;
+      --amaterasu: #050508;
+      --card-bg: rgba(18, 12, 16, 0.88);
+      --card-border: rgba(225, 29, 72, 0.25);
+      --glow-red: rgba(225, 29, 72, 0.35);
+      
+      --num-bg: rgba(30, 20, 26, 0.85);
+      --num-hover: rgba(50, 28, 38, 0.95);
+      --num-text: #fecdd3;
+      --num-border: rgba(225, 29, 72, 0.15);
+
+      --func-bg: rgba(45, 18, 25, 0.9);
+      --func-hover: rgba(70, 24, 36, 1);
+      --func-text: #fda4af;
+
+      --op-gradient: linear-gradient(135deg, #e11d48, #9f1239);
+      --op-hover: linear-gradient(135deg, #f43f5e, #be123c);
+      --op-shadow: 0 4px 20px rgba(225, 29, 72, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+      --eq-gradient: linear-gradient(135deg, #18080c 0%, #881337 50%, #e11d48 100%);
+      --eq-hover: linear-gradient(135deg, #2a0b14 0%, #9f1239 50%, #f43f5e 100%);
+      --eq-shadow: 0 4px 25px rgba(225, 29, 72, 0.6), 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at 50% 15%, #240a12 0%, #0d060a 50%, #050204 100%);
+      padding: 20px;
+      color: #ffffff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Blood Moon Glow */
+    .blood-moon {
+      position: fixed;
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.25) 0%, rgba(153, 27, 27, 0.1) 50%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+      animation: pulseMoon 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseMoon {
+      0% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+    }
+
+    /* Floating Crow Feathers canvas */
+    #particlesCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Calculator Main Card */
+    .calc-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 370px;
+    }
+
+    .calculator {
+      background: var(--card-bg);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid var(--card-border);
+      border-radius: 36px;
+      padding: 24px 20px 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(225, 29, 72, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+
+    /* Header */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 4px;
+    }
+
+    .clan-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    /* Interactive Sharingan Box: 3-Tomoe -> Mangekyo on Hover */
+    .sharingan-box {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      filter: drop-shadow(0 0 10px rgba(225, 29, 72, 0.8));
+      transition: filter 0.3s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .sharingan-box:hover {
+      transform: scale(1.18);
+      filter: drop-shadow(0 0 18px rgba(225, 29, 72, 1)) drop-shadow(0 0 30px rgba(225, 29, 72, 0.8));
+    }
+
+    .sharingan-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Normal state: 3-Tomoe Sharingan (Image 3) */
+    .layer-tomoe {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    /* Hover state: Itachi Mangekyo Sharingan (Image 1) */
+    .layer-mangekyo {
+      opacity: 0;
+      transform: rotate(-180deg) scale(0.6);
+    }
+
+    .sharingan-box:hover .layer-tomoe {
+      opacity: 0;
+      transform: rotate(180deg) scale(1.2);
+    }
+
+    .sharingan-box:hover .layer-mangekyo {
+      opacity: 1;
+      transform: rotate(360deg) scale(1);
+    }
+
+    .clan-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .clan-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #ffe4e6;
+      text-transform: uppercase;
+    }
+
+    .clan-kanji {
+      font-size: 0.65rem;
+      color: #f43f5e;
+      letter-spacing: 3px;
+    }
+
+    /* Actions */
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-chip {
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid rgba(225, 29, 72, 0.25);
+      color: #fda4af;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .action-chip:hover {
+      background: rgba(225, 29, 72, 0.25);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(225, 29, 72, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Display Area */
+    .display {
+      background: rgba(6, 3, 5, 0.9);
+      border: 1px solid rgba(225, 29, 72, 0.3);
+      border-radius: 24px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      min-height: 125px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 15px rgba(225, 29, 72, 0.1);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .display:hover {
+      border-color: rgba(225, 29, 72, 0.6);
+      box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.8), 0 0 25px rgba(225, 29, 72, 0.25);
+    }
+
+    .display-watermark {
+      position: absolute;
+      top: 10px;
+      left: 16px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      color: rgba(244, 63, 94, 0.3);
+      letter-spacing: 2px;
+      pointer-events: none;
+    }
+
+    .expression {
+      font-family: 'JetBrains Mono', monospace;
+      color: #fb7185;
+      font-size: 1.05rem;
+      min-height: 1.5rem;
+      font-weight: 500;
+      word-break: break-all;
+      text-align: right;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 2px;
+      opacity: 0.85;
+    }
+
+    .expression::-webkit-scrollbar {
+      display: none;
+    }
+
+    .current-value-container {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      text-align: right;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .current-value-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .current-value {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      color: #fff1f2;
+      font-size: 3.2rem;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      white-space: nowrap;
+      text-shadow: 0 0 15px rgba(225, 29, 72, 0.4);
+      transition: font-size 0.12s ease;
+    }
+
+    /* Keypad Grid */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button.btn {
+      height: 64px;
+      border-radius: 20px;
+      border: 1px solid var(--num-border);
+      outline: none;
+      font-size: 1.45rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button.btn:active {
+      transform: scale(0.93) translateY(2px);
+    }
+
+    /* Numbers */
+    .btn-num {
+      background: var(--num-bg);
+      color: var(--num-text);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-num:hover {
+      background: var(--num-hover);
+      border-color: rgba(225, 29, 72, 0.4);
+      box-shadow: 0 0 15px rgba(225, 29, 72, 0.25);
+    }
+
+    /* Functions */
+    .btn-func {
+      background: var(--func-bg);
+      color: var(--func-text);
+      border-color: rgba(225, 29, 72, 0.3);
+      font-size: 1.25rem;
+    }
+
+    .btn-func:hover {
+      background: var(--func-hover);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(225, 29, 72, 0.35);
+    }
+
+    /* Operators */
+    .btn-op {
+      background: var(--op-gradient);
+      color: #ffffff;
+      font-size: 1.65rem;
+      box-shadow: var(--op-shadow);
+      border: none;
+    }
+
+    .btn-op:hover {
+      background: var(--op-hover);
+      box-shadow: 0 6px 25px rgba(225, 29, 72, 0.7);
+    }
+
+    .btn-op.active {
+      filter: brightness(1.25);
+      box-shadow: 0 0 25px rgba(244, 63, 94, 0.9);
+      border: 1px solid #ffffff;
+    }
+
+    /* Amaterasu Equals */
+    .btn-equals {
+      background: var(--eq-gradient);
+      color: #ffffff;
+      font-size: 1.7rem;
+      box-shadow: var(--eq-shadow);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    .btn-equals:hover {
+      background: var(--eq-hover);
+      box-shadow: 0 6px 30px rgba(225, 29, 72, 0.85);
+    }
+
+    /* Zero Button */
+    .btn-zero {
+      grid-column: span 2;
+      justify-content: flex-start;
+      padding-left: 28px;
+    }
+
+    /* Quote */
+    .itachi-quote {
+      text-align: center;
+      font-size: 0.75rem;
+      font-style: italic;
+      color: rgba(254, 205, 211, 0.6);
+      padding: 0 8px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .itachi-quote:hover {
+      color: #fda4af;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(20, 10, 15, 0.95);
+      border: 1px solid rgba(225, 29, 72, 0.6);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 25px rgba(225, 29, 72, 0.4);
+      color: #fff1f2;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      pointer-events: none;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blood-moon"></div>
+  <canvas id="particlesCanvas"></canvas>
+
+  <div class="calc-container">
+    <div class="calculator">
+      <!-- Header -->
+      <div class="header-bar">
+        <div class="clan-title" id="clanTitle" title="Наведите для активации Мангэкё Шарингана Итачи">
+          
+          <!-- Exact Sharingan Morph: 3-Tomoe -> Itachi Mangekyo Pinwheel on Hover -->
+          <div class="sharingan-box" id="sharinganBox">
+            
+            <!-- LAYER 1: 3-Tomoe Sharingan (Image 3 - default) -->
+            <svg class="sharingan-layer layer-tomoe" viewBox="0 0 100 100">
+              <!-- Outer border and Iris -->
+              <circle cx="50" cy="50" r="46.5" fill="#b91c1c" stroke="#000000" stroke-width="7"/>
+              <!-- Concentric Shadow Ring -->
+              <circle cx="50" cy="50" r="25" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="5"/>
+              <!-- Center black pupil -->
+              <circle cx="50" cy="50" r="11" fill="#000000"/>
+              
+              <!-- 3 Magatama / Tomoe (Image 3 accurate) -->
+              <g fill="#000000">
+                <g id="tomoe3">
+                  <circle cx="50" cy="25" r="5.5"/>
+                  <path d="M 45,25 C 45,16 53.5,15 57.5,19 C 61.5,23 59.5,28.5 52.5,30.5 C 54.5,27 53.5,23 49,23 C 47,23 45,24 45,25 Z"/>
+                </g>
+                <use href="#tomoe3" transform="rotate(120 50 50)"/>
+                <use href="#tomoe3" transform="rotate(240 50 50)"/>
+              </g>
+            </svg>
+
+            <!-- LAYER 2: Itachi's True Mangekyo Sharingan (Image 1 - hover) -->
+            <svg class="sharingan-layer layer-mangekyo" viewBox="0 0 100 100">
+              <!-- Outer border & Iris -->
+              <circle cx="50" cy="50" r="46.5" fill="#b91c1c" stroke="#000000" stroke-width="7"/>
+              
+              <!-- 3 Curved Shuriken Blades (Image 1 accurate) -->
+              <g fill="#000000">
+                <!-- Blade 1 (Top) -->
+                <path d="M 50,42 C 45,30 42.5,15 48.5,3.5 C 57,17 73.5,33 57.5,50 C 53.5,52.5 49,46 50,42 Z"/>
+                <!-- Blade 2 (Rotated 120) -->
+                <path d="M 50,42 C 45,30 42.5,15 48.5,3.5 C 57,17 73.5,33 57.5,50 C 53.5,52.5 49,46 50,42 Z" transform="rotate(120 50 50)"/>
+                <!-- Blade 3 (Rotated 240) -->
+                <path d="M 50,42 C 45,30 42.5,15 48.5,3.5 C 57,17 73.5,33 57.5,50 C 53.5,52.5 49,46 50,42 Z" transform="rotate(240 50 50)"/>
+                <!-- Central Ring Hub -->
+                <circle cx="50" cy="50" r="14" fill="#000000"/>
+              </g>
+              <!-- Center Red Iris hole (Image 1 authentic) -->
+              <circle cx="50" cy="50" r="7.5" fill="#b91c1c"/>
+            </svg>
+          </div>
+
+          <div class="clan-text">
+            <span class="clan-name">ITACHI</span>
+            <span class="clan-kanji">うちは イタチ</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="action-chip" id="copyBtn" title="Копировать результат">
+            📋 Копия
+          </button>
+          <button class="action-chip" id="backspaceBtn" title="Стереть символ">
+            ⌫
+          </button>
+        </div>
+      </div>
+
+      <!-- Display -->
+      <div class="display" id="display" title="Нажмите, чтобы скопировать">
+        <div class="display-watermark">AMATERASU 暁</div>
+        <div class="expression" id="expression"></div>
+        <div class="current-value-container" id="scrollContainer">
+          <div class="current-value" id="currentValue">0</div>
+        </div>
+      </div>
+
+      <!-- Keypad -->
+      <div class="keypad">
+        <button class="btn btn-func" id="clearBtn" data-action="clear">AC</button>
+        <button class="btn btn-func" data-action="sign">±</button>
+        <button class="btn btn-func" data-action="percent">%</button>
+        <button class="btn btn-op" data-action="operator" data-val="/">÷</button>
+
+        <button class="btn btn-num" data-val="7">7</button>
+        <button class="btn btn-num" data-val="8">8</button>
+        <button class="btn btn-num" data-val="9">9</button>
+        <button class="btn btn-op" data-action="operator" data-val="*">×</button>
+
+        <button class="btn btn-num" data-val="4">4</button>
+        <button class="btn btn-num" data-val="5">5</button>
+        <button class="btn btn-num" data-val="6">6</button>
+        <button class="btn btn-op" data-action="operator" data-val="-">−</button>
+
+        <button class="btn btn-num" data-val="1">1</button>
+        <button class="btn btn-num" data-val="2">2</button>
+        <button class="btn btn-num" data-val="3">3</button>
+        <button class="btn btn-op" data-action="operator" data-val="+">+</button>
+
+        <button class="btn btn-num btn-zero" data-val="0">0</button>
+        <button class="btn btn-num" data-val=".">,</button>
+        <button class="btn btn-equals" data-action="calculate">=</button>
+      </div>
+
+      <!-- Quote -->
+      <div class="itachi-quote" id="quoteBox">
+        «У каждой техники есть своя слабость... даже у сложных уравнений.»
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">🔥 Скопировано в буфер!</div>
+
+  <script>
+    const quotes = [
+      "«У каждой техники есть своя слабость... даже у сложных уравнений.»",
+      "«Люди живут, опираясь на свои знания и осознания, сковывая себя реальностью.»",
+      "«Ты и я — единственные в своём роде.»",
+      "«Самопожертвование... Безымянный шиноби, защищающий мир из тени.»",
+      "«Цукуёми активировано. Расчёт завершён мгновенно.»"
+    ];
+
+    let currentInput = '0';
+    let previousInput = null;
+    let operation = null;
+    let resetInput = false;
+
+    const exprEl = document.getElementById('expression');
+    const currEl = document.getElementById('currentValue');
+    const scrollContainer = document.getElementById('scrollContainer');
+    const clearBtn = document.getElementById('clearBtn');
+    const toast = document.getElementById('toast');
+    const quoteBox = document.getElementById('quoteBox');
+    const sharinganBox = document.getElementById('sharinganBox');
+
+    // Audio SFX using Web Audio API
+    let audioCtx = null;
+    function playSharinganSFX() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(480, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(130, audioCtx.currentTime + 0.22);
+        
+        gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.22);
+      } catch(e) {}
+    }
+
+    sharinganBox.addEventListener('mouseenter', () => {
+      playSharinganSFX();
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function formatNumber(numStr) {
+      if (numStr === 'Ошибка') return numStr;
+      if (numStr.includes('e') || numStr.includes('E')) return numStr;
+
+      const isNegative = numStr.startsWith('-');
+      const cleanStr = isNegative ? numStr.slice(1) : numStr;
+      const [intPart, decPart] = cleanStr.split('.');
+      
+      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      let result = isNegative ? '-' + formattedInt : formattedInt;
+      if (decPart !== undefined) {
+        result += ',' + decPart;
+      } else if (numStr.endsWith('.')) {
+        result += ',';
+      }
+      return result;
+    }
+
+    function updateDisplay() {
+      currEl.textContent = formatNumber(currentInput);
+
+      const len = currentInput.length;
+      if (len <= 7) {
+        currEl.style.fontSize = '3.2rem';
+      } else if (len <= 11) {
+        currEl.style.fontSize = '2.4rem';
+      } else if (len <= 16) {
+        currEl.style.fontSize = '1.8rem';
+      } else if (len <= 22) {
+        currEl.style.fontSize = '1.4rem';
+      } else {
+        currEl.style.fontSize = '1.15rem';
+      }
+
+      setTimeout(() => {
+        scrollContainer.scrollLeft = scrollContainer.scrollWidth;
+      }, 0);
+
+      if (operation && previousInput !== null) {
+        const symbol = operation === '*' ? '×' : (operation === '/' ? '÷' : (operation === '-' ? '−' : '+'));
+        exprEl.textContent = `${formatNumber(previousInput.toString())} ${symbol}`;
+      } else {
+        exprEl.textContent = '';
+      }
+
+      document.querySelectorAll('.btn-op').forEach(btn => {
+        if (btn.dataset.val === operation && resetInput) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      clearBtn.textContent = (currentInput !== '0' || previousInput !== null) ? 'C' : 'AC';
+    }
+
+    function inputDigit(digit) {
+      if (currentInput === 'Ошибка' || resetInput) {
+        currentInput = (digit === '.' ? '0.' : digit);
+        resetInput = false;
+      } else {
+        if (digit === '.') {
+          if (!currentInput.includes('.')) {
+            currentInput += '.';
+          }
+        } else {
+          if (currentInput === '0') {
+            currentInput = digit;
+          } else {
+            currentInput += digit;
+          }
+        }
+      }
+      updateDisplay();
+    }
+
+    function setOperation(op) {
+      if (currentInput === 'Ошибка') return;
+
+      if (previousInput !== null && !resetInput) {
+        calculate();
+      }
+
+      previousInput = parseFloat(currentInput);
+      operation = op;
+      resetInput = true;
+      updateDisplay();
+    }
+
+    function calculate() {
+      if (operation === null || previousInput === null || currentInput === 'Ошибка') return;
+
+      playSharinganSFX();
+
+      const prev = previousInput;
+      const curr = parseFloat(currentInput);
+      let result = 0;
+
+      switch (operation) {
+        case '+':
+          result = prev + curr;
+          break;
+        case '-':
+          result = prev - curr;
+          break;
+        case '*':
+          result = prev * curr;
+          break;
+        case '/':
+          if (curr === 0) {
+            currentInput = 'Ошибка';
+            previousInput = null;
+            operation = null;
+            resetInput = true;
+            updateDisplay();
+            return;
+          }
+          result = prev / curr;
+          break;
+      }
+
+      if (Number.isInteger(result) && Math.abs(result) < Number.MAX_SAFE_INTEGER) {
+        currentInput = result.toString();
+      } else {
+        currentInput = parseFloat(result.toPrecision(14)).toString();
+      }
+
+      previousInput = null;
+      operation = null;
+      resetInput = true;
+      updateDisplay();
+
+      quoteBox.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function clear() {
+      currentInput = '0';
+      previousInput = null;
+      operation = null;
+      resetInput = false;
+      updateDisplay();
+    }
+
+    function toggleSign() {
+      if (currentInput === '0' || currentInput === 'Ошибка') return;
+      if (currentInput.startsWith('-')) {
+        currentInput = currentInput.slice(1);
+      } else {
+        currentInput = '-' + currentInput;
+      }
+      updateDisplay();
+    }
+
+    function applyPercent() {
+      if (currentInput === 'Ошибка') return;
+      let val = parseFloat(currentInput);
+      if (previousInput !== null && (operation === '+' || operation === '-')) {
+        val = previousInput * (val / 100);
+      } else {
+        val = val / 100;
+      }
+      currentInput = parseFloat(val.toPrecision(14)).toString();
+      updateDisplay();
+    }
+
+    function backspace() {
+      if (resetInput || currentInput === 'Ошибка') {
+        currentInput = '0';
+      } else if (currentInput.length > 1) {
+        if (currentInput.length === 2 && currentInput.startsWith('-')) {
+          currentInput = '0';
+        } else {
+          currentInput = currentInput.slice(0, -1);
+        }
+      } else {
+        currentInput = '0';
+      }
+      updateDisplay();
+    }
+
+    document.querySelector('.keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+
+      const val = btn.dataset.val;
+      const action = btn.dataset.action;
+
+      if (val !== undefined && action !== 'operator') {
+        inputDigit(val);
+      } else if (action === 'operator') {
+        setOperation(val);
+      } else if (action === 'calculate') {
+        calculate();
+      } else if (action === 'clear') {
+        clear();
+      } else if (action === 'sign') {
+        toggleSign();
+      } else if (action === 'percent') {
+        applyPercent();
+      }
+    });
+
+    document.getElementById('backspaceBtn').addEventListener('click', backspace);
+
+    function copyResult() {
+      if (currentInput !== 'Ошибка') {
+        navigator.clipboard.writeText(currentInput).then(() => {
+          showToast('🔥 Число скопировано!');
+        });
+      }
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', copyResult);
+    document.getElementById('display').addEventListener('click', copyResult);
+    quoteBox.addEventListener('click', () => {
+      quoteBox.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') {
+        inputDigit(e.key);
+      } else if (e.key === '.' || e.key === ',') {
+        inputDigit('.');
+      } else if (['+', '-', '*', '/'].includes(e.key)) {
+        setOperation(e.key);
+      } else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        calculate();
+      } else if (e.key === 'Backspace') {
+        backspace();
+      } else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
+        clear();
+      } else if (e.key === '%') {
+        applyPercent();
+      }
+    });
+
+    // Feathers animation
+    const canvas = document.getElementById('particlesCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Feather {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = height + 20;
+        this.size = Math.random() * 8 + 4;
+        this.speedY = Math.random() * 0.8 + 0.4;
+        this.speedX = Math.sin(Math.random() * Math.PI) * 0.6;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.02;
+        this.opacity = Math.random() * 0.5 + 0.2;
+        this.isEmber = Math.random() > 0.6;
+      }
+      update() {
+        this.y -= this.speedY;
+        this.x += Math.sin(this.angle) * 0.5 + this.speedX;
+        this.angle += this.spin;
+        if (this.y < -20) this.reset();
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.globalAlpha = this.opacity;
+        if (this.isEmber) {
+          ctx.fillStyle = '#e11d48';
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#1e1017';
+          ctx.strokeStyle = '#991b1b';
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, this.size * 0.4, this.size, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 35; i++) {
+      const f = new Feather();
+      f.y = Math.random() * height;
+      particles.push(f);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    updateDisplay();
+  </script>
+</body>
+</html>
